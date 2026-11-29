@@ -1,0 +1,21 @@
+{
+  "id": "ml-03",
+  "title": "Sentiment Analysis with a Fine-Tuned Transformer",
+  "track": "machine-learning",
+  "summary": "[ONE-SENTENCE SUMMARY]",
+  "skills": [
+    "NLP",
+    "Hugging Face Transformers",
+    "Fine-Tuning",
+    "Tokenization",
+    "Text Classification",
+    "Evaluation Metrics"
+  ],
+  "repo": "https://github.com/VinceVSCode/ml-03-sentiment-transformer",
+  "demo_url": null,
+  "thumbnail": "docs/media/thumbnail.png",
+  "demo_media": "docs/media/demo.png",
+  "run_command": "[COMMAND THAT RUNS THE PROJECT]",
+  "status": "in-progress",
+  "version": "0.1.0"
+}
