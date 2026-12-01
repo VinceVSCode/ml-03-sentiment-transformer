@@ -69,6 +69,10 @@ def run(settings: Settings, log: Callable[[str], None] = print) -> dict[str, Any
 
     log(f"Loading the pretrained {settings.model_name} (downloaded the first time) ...")
     tokenizer, model = load_pretrained(settings)
+    log(
+        "  A load report may list the new two-class layer as MISSING and the unused\n"
+        "  pretraining layers as UNEXPECTED. That is expected: the new layer is trained next."
+    )
     log(f"Fine-tuning it on the {len(train):,} sampled sentences ...")
     training = fine_tune(model, tokenizer, train, settings, log)
     transformer_probability = positive_probability(
