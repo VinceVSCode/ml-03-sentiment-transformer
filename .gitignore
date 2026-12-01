@@ -17,13 +17,14 @@ venv/
 .env.*
 !.env.example
 
-# Data and model files (provide a download script instead)
-data/raw/
-data/processed/
-*.sqlite
-*.db
+# Data and model files: train.py downloads SST-2 and DistilBERT, and writes the model
+data/
 models/
-mlruns/
+# The full list of misclassified SST-2 sentences stays local (the dataset states no licence)
+reports/misclassified.md
+
+# Gradio's own working files
+.gradio/
 
 # Editors and operating systems
 .idea/

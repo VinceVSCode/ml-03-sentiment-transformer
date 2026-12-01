@@ -1,5 +1,25 @@
-# Keep this file to what a local run on another machine needs.
-# Add ports, volumes or other services only when the project uses them.
+# Two ways to use the same image:
+#   docker compose run --rm train   downloads SST-2 and DistilBERT, trains both models, writes reports/
+#   docker compose up demo          opens the demo at http://127.0.0.1:7860 (train first)
 services:
-  app:
+  train:
     build: .
+    image: ml-03-sentiment-transformer
+    command: ["python", "scripts/train.py"]
+    volumes:
+      # The downloads, the model and the results appear in these folders on your machine.
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./reports:/app/reports
+
+  demo:
+    build: .
+    image: ml-03-sentiment-transformer
+    command: ["python", "scripts/demo.py"]
+    environment:
+      # Listen inside the container; the port below is still open to this computer only.
+      GRADIO_SERVER_NAME: 0.0.0.0
+    ports:
+      - "127.0.0.1:7860:7860"
+    volumes:
+      - ./models:/app/models:ro

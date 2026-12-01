@@ -1,10 +1,19 @@
-# Keep this file to what a local run on another machine needs.
 FROM python:3.13-slim
 
 WORKDIR /app
+ENV PIP_NO_CACHE_DIR=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 \
+    GRADIO_ANALYTICS_ENABLED=False \
+    TOKENIZERS_PARALLELISM=false
+
+# PyTorch for the CPU only, from PyTorch's own index: the default Linux build also
+# installs the NVIDIA libraries, several gigabytes that a CPU run does not use.
+RUN pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install --no-cache-dir .
+COPY scripts ./scripts
+RUN pip install .
 
-CMD ["python", "-c", "import project_name; print(project_name.__version__)"]
+# The default is training; docker-compose.yml also runs the demo from this image.
+CMD ["python", "scripts/train.py"]
