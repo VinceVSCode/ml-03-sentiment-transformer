@@ -42,7 +42,7 @@ def test_a_whole_run_trains_both_models_and_writes_every_report(
     root = settings.root
     assert json.loads((root / "reports" / "metrics.json").read_text(encoding="utf-8")) == summary
     table = (root / "reports" / "metrics.md").read_text(encoding="utf-8")
-    assert "| Fine-tuned distilbert-base-uncased | 8 sentences |" in table
+    assert "| Fine-tuned distilbert-base-uncased | 8 phrases |" in table
     assert (root / "reports" / "figures" / "comparison.png").read_bytes()[:4] == b"\x89PNG"
     assert (root / "reports" / "misclassified.md").is_file()
     assert (root / "models" / "sentiment-distilbert" / "config.json").is_file()

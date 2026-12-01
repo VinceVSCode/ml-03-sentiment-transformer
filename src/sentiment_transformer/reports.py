@@ -29,7 +29,7 @@ def metrics_table(summary: dict[str, Any]) -> str:
     for model in summary["models"]:
         scores = model["test"]
         cells = " | ".join(f"{scores[name]:.3f}" for name in METRICS)
-        lines.append(f"| {model['name']} | {model['trained_on']:,} sentences | {cells} |")
+        lines.append(f"| {model['name']} | {model['trained_on']:,} phrases | {cells} |")
     return "\n".join(lines)
 
 
@@ -74,7 +74,7 @@ def plot_comparison(summary: dict[str, Any], path: Path) -> None:
     lowest = min(model["test"][name] for model in models for name in METRICS)
     bars.set_ylim(max(0.0, lowest - 0.1), 1.0)
     bars.set_title(f"On {summary['test_size']} test sentences")
-    bars.legend(loc="lower right", fontsize=8)
+    bars.legend(loc="upper left", fontsize=8)
     bars.grid(axis="y", alpha=0.3)
 
     for axis, model in zip(axes[1:], models, strict=True):
