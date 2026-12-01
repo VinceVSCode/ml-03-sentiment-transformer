@@ -80,9 +80,12 @@ def plot_comparison(summary: dict[str, Any], path: Path) -> None:
     for axis, model in zip(axes[1:], models, strict=True):
         matrix = model["confusion"]
         axis.imshow(matrix, cmap="Blues")
+        middle = max(map(max, matrix)) / 2
         for row in range(2):
             for column in range(2):
-                axis.text(column, row, str(matrix[row][column]), ha="center", va="center")
+                value = matrix[row][column]
+                color = "white" if value > middle else "black"  # readable on dark and light
+                axis.text(column, row, str(value), ha="center", va="center", color=color)
         axis.set_xticks([0, 1], LABELS)
         axis.set_yticks([0, 1], LABELS)
         axis.set_xlabel("predicted")
