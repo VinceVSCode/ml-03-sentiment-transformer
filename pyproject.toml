@@ -1,20 +1,30 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "sentiment-transformer"
 version = "0.1.0"
-description = "[ONE-SENTENCE SUMMARY]"
+description = "Sentiment analysis on SST-2: a TF-IDF baseline and a fine-tuned DistilBERT, with a Gradio demo."
 readme = "README.md"
-requires-python = ">=3.11"
-license = { text = "MIT" }
-dependencies = []
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "datasets==5.2.0",
+    "gradio==6.32.0",
+    "matplotlib==3.11.2",
+    "numpy==2.5.5",
+    "scikit-learn==1.9.1",
+    # On Linux, install the CPU build first (see the Dockerfile); on Windows and macOS
+    # the build from PyPI already runs on the CPU.
+    "torch==2.15.0",
+    "transformers==5.24.1",
+]
 
 [project.optional-dependencies]
 dev = [
     "pytest==9.2.0",
-    "ruff==0.17.5",
+    "ruff==0.17.6",
 ]
 
 [tool.setuptools.packages.find]
@@ -27,7 +37,7 @@ addopts = "-ra"
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
 src = ["src", "scripts", "tests"]
 
 [tool.ruff.lint]
