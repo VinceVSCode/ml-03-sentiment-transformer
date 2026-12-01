@@ -1,11 +1,25 @@
 # Design decisions
 
-One page on the choices made in this project and their trade-offs.
+One page on the choices made in this project and their trade-offs. "Owner" marks a choice
+made by the project owner; the others were made while building it.
 
 | Date | Decision | Options considered | Why this one |
 |---|---|---|---|
-| [YYYY-MM-DD] | [DECISION] | [OPTIONS] | [REASON] |
+| 2026-11-15 | Train on this PC's CPU, kept light; the training settings stay in one place for a later GPU run (owner) | a free cloud notebook with a GPU | No account or upload needed. `config.py` holds every setting, so a stronger machine changes a few values and runs the same command. |
+| 2026-11-30 | SST-2 from the Hugging Face `datasets` library (owner) | SST-2, IMDb | Short sentences keep training on a laptop CPU short; IMDb reviews are about 230 words each. |
+| 2026-11-30 | Fine-tune DistilBERT, `distilbert-base-uncased` (owner) | DistilBERT, BERT-mini | The prompt's example, and clearly better than the baseline. BERT-mini trains in minutes but scores lower. |
+| 2026-11-30 | The demo in Gradio (owner) | Gradio, Streamlit | Made for model demos: a text box and a label output in a few lines. |
+| 2026-11-30 | No hosted demo; the demo runs locally (owner) | Hugging Face Spaces | Nothing is uploaded. `demo_url` stays `null`. |
+| 2026-11-30 | SST-2's labeled validation split (872 sentences) is the test set | a part of the training split | The test split's labels are hidden on Hugging Face. The validation sentences are full sentences, like real reviews, and no setting was tuned on them. |
+| 2026-11-30 | Both models learn from the same random sample of 4,000 training phrases | the whole training split for the baseline | A fair comparison. One extra row shows the baseline with all 67,349 phrases, to show what more data does for it. |
+| 2026-11-30 | A plain PyTorch training loop | the `Trainer` class of Transformers | Every step of fine-tuning is visible in about 40 lines (batches, loss, optimizer, schedule), and it needs no extra package. |
+| 2026-11-30 | Batches padded to their longest sentence, not to a fixed length | padding everything to 64 tokens | Most training phrases are a few words long, so this cuts the work per step several times. |
+| 2026-11-30 | Tests use a tiny random DistilBERT and a tokenizer built from a word list | the real model | Tests run in seconds and download nothing; the Hugging Face network is switched off while they run. |
 
 ## Trade-offs
 
-- [WHAT WAS GIVEN UP, AND WHAT WAS GAINED]
+- A short CPU run: a sample of the training data and two epochs. The scores are lower than
+  a full run on a GPU would give, in exchange for a run that finishes on a laptop.
+- The fine-tuned model is about 270 MB, too large to commit, so a visitor trains it before
+  the demo works. Uploading it to a model hub would avoid that, but is an outward action.
+- The demo shows the fine-tuned model only. The baseline's answers are in the reports.
