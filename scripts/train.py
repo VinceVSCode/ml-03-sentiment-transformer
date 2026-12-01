@@ -1,0 +1,57 @@
+"""Reproduce the results: download (the first time), train both models, score them, report.
+
+Usage: python scripts/train.py
+
+It works in the folder it is run from: SST-2 and the pretrained DistilBERT are kept in
+data/ and models/pretrained/ there, the fine-tuned model goes to models/sentiment-distilbert/,
+and the results to reports/. Run it from the project folder. The settings, including the
+seed, are in src/sentiment_transformer/config.py.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import time
+
+os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+
+from sentiment_transformer.config import Settings, SettingsError  # noqa: E402
+from sentiment_transformer.console import use_utf8_output  # noqa: E402
+from sentiment_transformer.data import DataError  # noqa: E402
+from sentiment_transformer.metrics import METRICS  # noqa: E402
+from sentiment_transformer.pipeline import run  # noqa: E402
+
+
+def main() -> int:
+    use_utf8_output()
+    started = time.perf_counter()
+    try:
+        settings = Settings()
+        summary = run(settings)
+    except (SettingsError, DataError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    except OSError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+
+    print(f"\nOn the {summary['test_size']} test sentences:")
+    print(f"{'model':<48}" + "".join(f"{name:>10}" for name in METRICS))
+    for model in summary["models"]:
+        print(
+            f"{model['name']:<48}"
+            + "".join(f"{model['test'][name]:>10.4f}" for name in METRICS)
+        )
+    print(
+        "\nWrote reports/metrics.json, reports/metrics.md, reports/misclassified.md, "
+        "reports/figures/comparison.png and the model in models/sentiment-distilbert/."
+    )
+    print(f"Done in {(time.perf_counter() - started) / 60:.1f} min.")
+    print("Next: python scripts/demo.py opens the demo in the browser.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
