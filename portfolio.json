@@ -2,7 +2,7 @@
   "id": "ml-03",
   "title": "Sentiment Analysis with a Fine-Tuned Transformer",
   "track": "machine-learning",
-  "summary": "[ONE-SENTENCE SUMMARY]",
+  "summary": "Sentiment of film review sentences on SST-2: a TF-IDF baseline against a fine-tuned DistilBERT, with a local Gradio demo.",
   "skills": [
     "NLP",
     "Hugging Face Transformers",
@@ -15,7 +15,7 @@
   "demo_url": null,
   "thumbnail": "docs/media/thumbnail.png",
   "demo_media": "docs/media/demo.png",
-  "run_command": "[COMMAND THAT RUNS THE PROJECT]",
-  "status": "in-progress",
-  "version": "0.1.0"
+  "run_command": "python scripts/train.py",
+  "status": "complete",
+  "version": "1.0.0"
 }
