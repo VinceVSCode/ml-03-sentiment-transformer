@@ -18,19 +18,24 @@ jobs:
           python-version: "3.13"
           cache: pip
 
+      # PyTorch for the CPU first, so the next step does not pull the large NVIDIA build.
       - name: Install dependencies
-        run: pip install -e ".[dev]"
+        run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
 
       - name: Lint
         run: ruff check .
 
+      # The tests use made-up sentences and a tiny random model, with the network to
+      # Hugging Face switched off.
       - name: Tests
         run: pytest
 
       - name: Validate portfolio.json
         run: python scripts/validate_portfolio.py
 
-      - name: Docker build and run
-        run: |
-          docker compose build
-          docker compose run --rm app
+      # The image is only built here: running it would download SST-2 and DistilBERT
+      # and train for a long time.
+      - name: Docker build
+        run: docker compose build
