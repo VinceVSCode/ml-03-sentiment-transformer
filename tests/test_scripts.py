@@ -27,3 +27,33 @@ def test_the_train_script_reports_a_data_problem_and_exits_with_1(
     monkeypatch.setattr(train, "run", no_data)
     assert train.main() == 1
     assert "Error: could not load stanfordnlp/sst2" in capsys.readouterr().err
+
+
+def test_the_train_script_with_if_missing_skips_training_when_a_model_is_saved(
+    monkeypatch, tmp_path: Path, capsys
+) -> None:
+    def must_not_train(settings, log=print):
+        raise AssertionError("trained although a model was saved")
+
+    saved = tmp_path / "models" / "sentiment-distilbert"
+    saved.mkdir(parents=True)
+    (saved / "config.json").write_text("{}", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(train, "run", must_not_train)
+    assert train.main(["--if-missing"]) == 0
+    assert "training is skipped" in capsys.readouterr().out
+
+
+def test_the_train_script_with_if_missing_trains_when_no_model_is_saved(
+    monkeypatch, tmp_path: Path
+) -> None:
+    calls = []
+
+    def no_data(settings, log=print):
+        calls.append(settings)
+        raise DataError("could not load stanfordnlp/sst2")
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(train, "run", no_data)
+    assert train.main(["--if-missing"]) == 1
+    assert len(calls) == 1

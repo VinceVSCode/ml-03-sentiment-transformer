@@ -1,18 +1,23 @@
 """Reproduce the results: download (the first time), train both models, score them, report.
 
-Usage: python scripts/train.py
+Usage: python scripts/train.py [--if-missing]
 
 It works in the folder it is run from: SST-2 and the pretrained DistilBERT are kept in
 data/ and models/pretrained/ there, the fine-tuned model goes to models/sentiment-distilbert/,
 and the results to reports/. Run it from the project folder. The settings, including the
 seed, are in src/sentiment_transformer/config.py.
+
+With --if-missing it does nothing when a fine-tuned model is already saved. docker compose up
+uses it, so only the first run trains.
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 import time
+from collections.abc import Sequence
 
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
@@ -22,13 +27,33 @@ from sentiment_transformer.console import use_utf8_output  # noqa: E402
 from sentiment_transformer.data import DataError  # noqa: E402
 from sentiment_transformer.metrics import METRICS  # noqa: E402
 from sentiment_transformer.pipeline import run  # noqa: E402
+from sentiment_transformer.predictor import has_trained_model  # noqa: E402
 
 
-def main() -> int:
+def parse_arguments(argv: Sequence[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Train both models on SST-2, score them on the test set, write the reports."
+    )
+    parser.add_argument(
+        "--if-missing",
+        action="store_true",
+        help="do nothing if a fine-tuned model is already in models/sentiment-distilbert/",
+    )
+    return parser.parse_args(list(argv))
+
+
+def main(argv: Sequence[str] = ()) -> int:
+    arguments = parse_arguments(argv)
     use_utf8_output()
     started = time.perf_counter()
     try:
         settings = Settings()
+        if arguments.if_missing and has_trained_model(settings.model_dir):
+            print(
+                "A fine-tuned model is already in models/sentiment-distilbert/, so training is "
+                "skipped.\nTo train again, run python scripts/train.py without --if-missing."
+            )
+            return 0
         summary = run(settings)
     except (SettingsError, DataError) as error:
         print(f"Error: {error}", file=sys.stderr)
@@ -54,4 +79,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

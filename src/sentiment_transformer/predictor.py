@@ -17,9 +17,14 @@ class ModelMissingError(FileNotFoundError):
     """Raised when there is no trained model to load yet."""
 
 
+def has_trained_model(model_dir: Path) -> bool:
+    """Whether a fine-tuned model has been saved in ``model_dir``."""
+    return (model_dir / "config.json").is_file()
+
+
 def load_predictor(model_dir: Path, max_length: int) -> Predict:
     """Return a function that maps a sentence to the probability of each sentiment."""
-    if not (model_dir / "config.json").is_file():
+    if not has_trained_model(model_dir):
         raise ModelMissingError(
             f"no trained model in {model_dir}. Train it first: python scripts/train.py"
         )
