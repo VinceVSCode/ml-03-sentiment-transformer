@@ -1,11 +1,13 @@
-# Two ways to use the same image:
-#   docker compose run --rm train   downloads SST-2 and DistilBERT, trains both models, writes reports/
-#   docker compose up demo          opens the demo at http://127.0.0.1:7860 (train first)
+# One command does everything:   docker compose up
+#   1. builds the image on this computer (downloads the Python libraries the first time);
+#   2. train: downloads SST-2 and DistilBERT and trains, only if no model is saved yet;
+#   3. demo: opens at http://127.0.0.1:7860 once training has finished.
+# To train again:   docker compose run --rm train python scripts/train.py
 services:
   train:
     build: .
     image: ml-03-sentiment-transformer
-    command: ["python", "scripts/train.py"]
+    command: ["python", "scripts/train.py", "--if-missing"]
     volumes:
       # The downloads, the model and the results appear in these folders on your machine.
       - ./data:/app/data
@@ -16,6 +18,9 @@ services:
     build: .
     image: ml-03-sentiment-transformer
     command: ["python", "scripts/demo.py"]
+    depends_on:
+      train:
+        condition: service_completed_successfully
     environment:
       # Listen inside the container; the port below is still open to this computer only.
       GRADIO_SERVER_NAME: 0.0.0.0
