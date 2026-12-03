@@ -57,18 +57,25 @@ step: the default Linux build of PyTorch also installs several gigabytes of NVID
 
 ### Run with Docker instead
 
-If you have Docker, you do not need Python:
+If you have Docker, you do not need Python. One command builds, trains and opens the demo:
 
 ```bash
-docker compose run --rm train
+docker compose up
 ```
+
+The first time, Docker builds the image on your machine from the `Dockerfile`, downloading the
+Python libraries (the image is about 2 GB; no ready-made image is published). Then the `train`
+service downloads SST-2 and DistilBERT and trains, writing `data/`, `models/` and `reports/` in
+the project folder. When it finishes, the demo opens at http://127.0.0.1:7860. Later runs find
+the saved model, skip training and open the demo in seconds. Stop it with Ctrl+C. After
+updating the code, run `docker compose up --build`: Docker reuses an image it has already
+built.
+
+To train again, for example after changing a setting:
 
 ```bash
-docker compose up demo
+docker compose run --build --rm train python scripts/train.py
 ```
-
-The first trains and writes `data/`, `models/` and `reports/` on your machine; the second opens
-the demo at http://127.0.0.1:7860.
 
 ## How it works
 

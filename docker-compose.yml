@@ -2,7 +2,8 @@
 #   1. builds the image on this computer (downloads the Python libraries the first time);
 #   2. train: downloads SST-2 and DistilBERT and trains, only if no model is saved yet;
 #   3. demo: opens at http://127.0.0.1:7860 once training has finished.
-# To train again:   docker compose run --rm train python scripts/train.py
+# After updating the code:   docker compose up --build
+# To train again:            docker compose run --build --rm train python scripts/train.py
 services:
   train:
     build: .

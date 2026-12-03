@@ -15,6 +15,7 @@ made by the project owner; the others were made while building it.
 | 2026-11-30 | A plain PyTorch training loop | the `Trainer` class of Transformers | Every step of fine-tuning is visible in about 40 lines (batches, loss, optimizer, schedule), and it needs no extra package. |
 | 2026-11-30 | Batches padded to their longest sentence, not to a fixed length | padding everything to 64 tokens | Most training phrases are a few words long, so this cuts the work per step several times. |
 | 2026-11-30 | Tests use a tiny random DistilBERT and a tokenizer built from a word list | the real model | Tests run in seconds and download nothing; the Hugging Face network is switched off while they run. |
+| 2026-12-03 | `docker compose up` builds the image, trains once, then opens the demo; no image is published (owner) | a ready-made image in a registry; separate commands to train and to open the demo | The image is about 2 GB, so each machine builds its own from the `Dockerfile` and downloads the libraries itself. Training runs with `--if-missing`, so later runs go straight to the demo. |
 
 ## Trade-offs
 
@@ -23,3 +24,6 @@ made by the project owner; the others were made while building it.
 - The fine-tuned model is about 270 MB, too large to commit, so a visitor trains it before
   the demo works. Uploading it to a model hub would avoid that, but is an outward action.
 - The demo shows the fine-tuned model only. The baseline's answers are in the reports.
+- Building the Docker image downloads the libraries on every machine that runs it, which
+  takes a while the first time. A published image would save that, but it is 2 GB to
+  host and an outward action.
