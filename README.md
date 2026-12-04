@@ -24,7 +24,8 @@ word-count baseline.
 - **Fine-tuning with Hugging Face Transformers:** a pretrained DistilBERT with two new layers
   on top for the two classes, trained in a plain PyTorch loop (AdamW, a warm-up and linear decay of the learning
   rate, gradient clipping).
-- **A baseline to beat:** TF-IDF word and word-pair features with logistic regression in
+- **A baseline to beat:** a cleaning step that writes out contractions (*does n't* becomes
+  *does not*), then TF-IDF word and word-pair features with logistic regression in
   scikit-learn, trained on the same sentences.
 - **Evaluation metrics:** precision, recall and F1 (and accuracy) on held-out sentences, the
   confusion matrices, and an error analysis of the misclassified sentences.
@@ -108,10 +109,15 @@ fine-tuned DistilBERT ─► Gradio demo
 - **Data** (`data.py`): SST-2 has 67,349 training phrases and 872 labeled validation
   sentences. Its test labels are hidden, so the validation sentences are the test set here.
   Both models learn from the same random sample of 4,000 phrases.
-- **Baseline** (`baseline.py`): TF-IDF turns each sentence into weights for its words and word
-  pairs, and logistic regression learns a weight per word. It sees which words appear, not
-  their order. Its tokenizer, scikit-learn's default, keeps only words of two or more
-  letters, so it never sees *a*, *i* or the *n't* of *is n't* (SST-2 writes *isn't* apart).
+- **Baseline** (`cleaning.py`, `baseline.py`): a cleaning step first writes out *n't*, *'re*,
+  *'ve*, *'ll* and *'m*: *does n't* and *doesn't* become *does not*, *ca n't* becomes *can
+  not*, *they 're* becomes *they are*. Without it the baseline would never see *n't*: its
+  tokenizer, scikit-learn's default, keeps only words of two or more letters (SST-2 writes
+  *isn't* as *is n't*). *'s* and *'d* stay, since each has more than one meaning, and
+  one-letter words such as *a* are still dropped. Then TF-IDF turns each sentence into
+  weights for its words and word pairs, and logistic regression learns a weight per word. It
+  sees which words appear, not their order. Only the baseline is cleaned: DistilBERT's own
+  tokenizer already keeps *n't*, as the pieces *n*, *'* and *t*.
 - **Tokenization and fine-tuning** (`transformer.py`): the tokenizer splits text into pieces
   from a 30,522-entry vocabulary and adds `[CLS]` and `[SEP]`. Two new layers on top of
   `[CLS]` (768 numbers to 768, then to 2; 592,130 weights) give two scores, and all the weights
@@ -139,26 +145,30 @@ downloaded at run time and is not part of this repository. The pretrained model 
 ## Results
 
 **These numbers come from a short CPU run:** 4,000 of the 67,349 training phrases, two epochs,
-21 minutes on two threads of a 2-core laptop CPU (Intel i5-6300U). A GPU run on all the phrases
+about 20 minutes on two threads of a 2-core laptop CPU (Intel i5-6300U). A GPU run on all the phrases
 should score higher; it needs only new values in `config.py`.
 
 On the 872 test sentences, which no model saw while training:
 
 | Model | Trained on | Precision | Recall | F1 | Accuracy |
 |---|---|---:|---:|---:|---:|
-| TF-IDF + logistic regression | 4,000 phrases | 0.737 | 0.833 | 0.782 | 0.764 |
-| TF-IDF + logistic regression | all 67,349 phrases | 0.797 | 0.867 | 0.831 | 0.820 |
+| TF-IDF + logistic regression | 4,000 phrases | 0.750 | 0.840 | 0.793 | 0.776 |
+| TF-IDF + logistic regression | all 67,349 phrases | 0.807 | 0.865 | 0.835 | 0.826 |
 | **Fine-tuned DistilBERT** | 4,000 phrases | **0.890** | **0.878** | **0.884** | **0.883** |
 
 ![Bars of precision, recall, F1 and accuracy for the three models, and their confusion matrices](docs/media/results.png)
 
-- On the same 4,000 phrases, fine-tuning beats the baseline by 10 F1 points. It also beats
+- On the same 4,000 phrases, fine-tuning beats the baseline by 9 F1 points. It also beats
   the baseline that learned from all 67,349 phrases, 17 times as much data.
-- The baseline leans positive: it calls 132 of the 428 negative sentences positive. DistilBERT's
+- Both baselines include the cleaning step that writes out *n't* and the other contractions.
+  Without it (version 1.0), they scored F1 0.782 and 0.831: the step adds about one point on
+  the 4,000 phrases. DistilBERT does not use the step, and its numbers are unchanged.
+- The baseline leans positive: it calls 124 of the 428 negative sentences positive. DistilBERT's
   mistakes are balanced: 48 negative sentences called positive, 54 positive ones negative.
-- DistilBERT fixes 158 of the baseline's 206 mistakes and makes 54 of its own. The
-  [error analysis](docs/error_analysis.md) looks at them: negation (the baseline does not even
-  see *n't*) and *but* trip the baseline; sarcasm, genre praise and disputed labels trip both.
+- DistilBERT fixes 146 of the baseline's 195 mistakes and makes 53 of its own. The
+  [error analysis](docs/error_analysis.md) looks at them: negation and *but* trip the
+  baseline, which counts *not* against a sentence even where it turns a complaint into
+  praise; sarcasm, genre praise and disputed labels trip both.
 
 All numbers are in [reports/metrics.md](reports/metrics.md) and
 [reports/metrics.json](reports/metrics.json), written by `python scripts/train.py` with the seed
@@ -180,10 +190,10 @@ python scripts/validate_portfolio.py
 
 The tests download nothing: they use a few made-up sentences, a tokenizer built from a word
 list, and a tiny DistilBERT with random weights, with the network to Hugging Face switched off.
-They cover the settings, the data checks and the sample, the baseline, the metrics,
-tokenization and batching, fine-tuning (the tiny model learns the made-up sentences), saving
-and loading, a run stopped during training or while saving, the reports, a whole run, the
-demo page and both scripts, also as they run in Docker.
+They cover the settings, the data checks and the sample, the cleaning step, the baseline,
+the metrics, tokenization and batching, fine-tuning (the tiny model learns the made-up
+sentences), saving and loading, a run stopped during training or while saving, the reports, a
+whole run, the demo page and both scripts, also as they run in Docker.
 
 ## Limitations
 
@@ -214,8 +224,8 @@ demo page and both scripts, also as they run in Docker.
 - Choose the threshold and calibrate the confidence on a validation split.
 - Compare with a larger model (BERT-base, RoBERTa) and a smaller one (BERT-mini).
 - Show which words pushed each answer, for example with gradient-based attributions.
-- Let the baseline see *n't* and one-letter words, with its own token pattern (a new run, so
-  new baseline numbers).
+- Extend the cleaning step: keep one-letter words such as *a* for the baseline, and try the
+  same cleaning on DistilBERT's text to see whether it helps there too.
 - Show the baseline's answer next to the fine-tuned one in the demo.
 - Let the demo read longer text, up to 512 tokens (DistilBERT's own limit), or tell the user
   when their text was cut.

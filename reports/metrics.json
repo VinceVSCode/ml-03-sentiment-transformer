@@ -13,19 +13,19 @@
       "name": "TF-IDF + logistic regression",
       "trained_on": 4000,
       "test": {
-        "precision": 0.7371,
-        "recall": 0.8333,
-        "f1": 0.7822,
-        "accuracy": 0.7638
+        "precision": 0.7505,
+        "recall": 0.8401,
+        "f1": 0.7928,
+        "accuracy": 0.7764
       },
       "confusion": [
         [
-          296,
-          132
+          304,
+          124
         ],
         [
-          74,
-          370
+          71,
+          373
         ]
       ]
     },
@@ -33,19 +33,19 @@
       "name": "TF-IDF + logistic regression, all phrases",
       "trained_on": 67349,
       "test": {
-        "precision": 0.7971,
-        "recall": 0.8671,
-        "f1": 0.8306,
-        "accuracy": 0.82
+        "precision": 0.8067,
+        "recall": 0.8649,
+        "f1": 0.8348,
+        "accuracy": 0.8257
       },
       "confusion": [
         [
-          330,
-          98
+          336,
+          92
         ],
         [
-          59,
-          385
+          60,
+          384
         ]
       ]
     },
@@ -72,7 +72,7 @@
   ],
   "fine_tuning": {
     "steps": 500,
-    "seconds": 1235.2,
+    "seconds": 1124.6,
     "epoch_losses": [
       0.4314,
       0.1774
@@ -82,85 +82,85 @@
     "positive": [
       {
         "word": "good",
-        "weight": 3.747
-      },
-      {
-        "word": "enjoyable",
-        "weight": 3.058
+        "weight": 3.752
       },
       {
         "word": "funny",
-        "weight": 3.034
+        "weight": 3.161
+      },
+      {
+        "word": "enjoyable",
+        "weight": 3.026
       },
       {
         "word": "well",
-        "weight": 2.895
+        "weight": 2.904
       },
       {
         "word": "fascinating",
-        "weight": 2.78
+        "weight": 2.758
       },
       {
         "word": "best",
-        "weight": 2.773
-      },
-      {
-        "word": "love",
-        "weight": 2.607
-      },
-      {
-        "word": "strong",
-        "weight": 2.605
-      },
-      {
-        "word": "entertaining",
-        "weight": 2.583
+        "weight": 2.62
       },
       {
         "word": "moving",
-        "weight": 2.58
+        "weight": 2.574
+      },
+      {
+        "word": "hilarious",
+        "weight": 2.554
+      },
+      {
+        "word": "entertaining",
+        "weight": 2.552
+      },
+      {
+        "word": "compelling",
+        "weight": 2.538
       }
     ],
     "negative": [
       {
         "word": "too",
-        "weight": -4.698
-      },
-      {
-        "word": "bad",
-        "weight": -4.203
-      },
-      {
-        "word": "dull",
-        "weight": -3.636
-      },
-      {
-        "word": "no",
-        "weight": -3.612
-      },
-      {
-        "word": "just",
-        "weight": -3.258
+        "weight": -4.836
       },
       {
         "word": "not",
-        "weight": -3.237
+        "weight": -4.361
       },
       {
-        "word": "nothing",
-        "weight": -2.834
+        "word": "bad",
+        "weight": -4.254
+      },
+      {
+        "word": "no",
+        "weight": -3.745
+      },
+      {
+        "word": "dull",
+        "weight": -3.648
+      },
+      {
+        "word": "just",
+        "weight": -2.984
       },
       {
         "word": "worst",
-        "weight": -2.831
+        "weight": -2.843
+      },
+      {
+        "word": "nothing",
+        "weight": -2.806
       },
       {
         "word": "stupid",
-        "weight": -2.764
+        "weight": -2.796
       },
       {
-        "word": "only",
-        "weight": -2.754
+        "word": "lame",
+        "weight": -2.724
       }
     ]
   },
@@ -170,6 +170,7 @@
     "settings": {
       "seed": 42,
       "train_size": 4000,
+      "expand_contractions": true,
       "ngram_max": 2,
       "min_df": 2,
       "logistic_c": 4.0,
