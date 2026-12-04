@@ -109,6 +109,8 @@ fine-tuned DistilBERT ─► Gradio demo
 - **Evaluation** (`metrics.py`, `reports.py`): precision, recall, F1 and accuracy, with
   "positive" as the class looked for, the confusion matrices, and the misclassified sentences
   grouped by which model got them wrong.
+- **Saving** (`saved_model.py`): a complete run's model goes to `models/sentiment-distilbert/`,
+  a stopped run's to `models/sentiment-distilbert-interrupted/`, and only the first is used.
 - **Demo** (`app.py`, `scripts/demo.py`): Gradio loads the saved model and answers one sentence
   at a time.
 - **Settings** (`config.py`): every setting, including the seed, the sample size, the epochs,
@@ -170,7 +172,8 @@ The tests download nothing: they use a few made-up sentences, a tokenizer built 
 list, and a tiny DistilBERT with random weights, with the network to Hugging Face switched off.
 They cover the settings, the data checks and the sample, the baseline, the metrics,
 tokenization and batching, fine-tuning (the tiny model learns the made-up sentences), saving
-and loading, the reports, a whole run, the demo page and both scripts.
+and loading, a run stopped during training or while saving, the reports, a whole run, the
+demo page and both scripts, also as they run in Docker.
 
 ## Limitations
 

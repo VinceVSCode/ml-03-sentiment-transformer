@@ -6,4 +6,4 @@ import sentiment_transformer
 
 
 def test_package_has_a_version() -> None:
-    assert sentiment_transformer.__version__ == "1.0.0"
+    assert sentiment_transformer.__version__ == "1.0.1"
