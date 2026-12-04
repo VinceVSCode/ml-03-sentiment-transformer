@@ -16,6 +16,7 @@ made by the project owner; the others were made while building it.
 | 2026-11-30 | Batches padded to their longest sentence, not to a fixed length | padding everything to 64 tokens | Most training phrases are a few words long, so this cuts the work per step several times. |
 | 2026-11-30 | Tests use a tiny random DistilBERT and a tokenizer built from a word list | the real model | Tests run in seconds and download nothing; the Hugging Face network is switched off while they run. |
 | 2026-12-03 | `docker compose up` builds the image, trains once, then opens the demo; no image is published (owner) | a ready-made image in a registry; separate commands to train and to open the demo | The image is about 2 GB, so each machine builds its own from the `Dockerfile` and downloads the libraries itself. Training runs with `--if-missing`, so later runs go straight to the demo. |
+| 2026-12-04 | The baseline keeps scikit-learn's default tokenizer, which drops *n't* and one-letter words; the README and the error analysis say so (owner) | a token pattern that keeps them | The baseline stays the standard scikit-learn setup that the numbers come from. A new pattern means a new run and new baseline numbers everywhere. |
 
 ## Trade-offs
 

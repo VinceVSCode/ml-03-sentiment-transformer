@@ -5,6 +5,11 @@ of neighbouring words): high for words that are frequent in the sentence but rar
 the other sentences. Logistic regression then learns one weight per word. The model
 sees which words appear, not their order, so "not good" is only as negative as the
 pair "not good" was in the training sentences.
+
+The words come from scikit-learn's default tokenizer, which keeps only runs of two or
+more letters or digits. One-letter words such as "a" are never features, and neither is
+the "n't" that SST-2 writes apart ("is n't"): the apostrophe splits it into "n" and "t".
+"not" and "no" are features.
 """
 
 from __future__ import annotations

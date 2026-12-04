@@ -94,7 +94,8 @@ fine-tuned DistilBERT ─► Gradio demo
   Both models learn from the same random sample of 4,000 phrases.
 - **Baseline** (`baseline.py`): TF-IDF turns each sentence into weights for its words and word
   pairs, and logistic regression learns a weight per word. It sees which words appear, not
-  their order.
+  their order. Its tokenizer, scikit-learn's default, keeps only words of two or more
+  letters, so it never sees *a*, *i* or the *n't* of *is n't* (SST-2 writes *isn't* apart).
 - **Tokenization and fine-tuning** (`transformer.py`): the tokenizer splits text into pieces
   from a 30,522-entry vocabulary and adds `[CLS]` and `[SEP]`. A new layer on top of `[CLS]`
   gives two scores, and all the weights are trained for two epochs.
@@ -137,8 +138,8 @@ On the 872 test sentences, which no model saw while training:
 - The baseline leans positive: it calls 132 of the 428 negative sentences positive. DistilBERT's
   mistakes are balanced: 48 negative sentences called positive, 54 positive ones negative.
 - DistilBERT fixes 158 of the baseline's 206 mistakes and makes 54 of its own. The
-  [error analysis](docs/error_analysis.md) looks at them: negation and *but* trip the
-  baseline; sarcasm, genre praise and disputed labels trip both.
+  [error analysis](docs/error_analysis.md) looks at them: negation (the baseline does not even
+  see *n't*) and *but* trip the baseline; sarcasm, genre praise and disputed labels trip both.
 
 All numbers are in [reports/metrics.md](reports/metrics.md) and
 [reports/metrics.json](reports/metrics.json), written by `python scripts/train.py` with the seed
@@ -188,6 +189,8 @@ and loading, the reports, a whole run, the demo page and both scripts.
 - Choose the threshold and calibrate the confidence on a validation split.
 - Compare with a larger model (BERT-base, RoBERTa) and a smaller one (BERT-mini).
 - Show which words pushed each answer, for example with gradient-based attributions.
+- Let the baseline see *n't* and one-letter words, with its own token pattern (a new run, so
+  new baseline numbers).
 - Show the baseline's answer next to the fine-tuned one in the demo.
 - Host the demo on Hugging Face Spaces.
 
