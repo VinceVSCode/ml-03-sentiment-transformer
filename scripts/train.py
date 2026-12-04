@@ -28,7 +28,12 @@ os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 from sentiment_transformer.config import Settings, SettingsError  # noqa: E402
-from sentiment_transformer.console import use_utf8_output  # noqa: E402
+from sentiment_transformer.console import (  # noqa: E402
+    DEMO_URL,
+    in_docker,
+    train_command,
+    use_utf8_output,
+)
 from sentiment_transformer.data import DataError  # noqa: E402
 from sentiment_transformer.metrics import METRICS  # noqa: E402
 from sentiment_transformer.pipeline import run  # noqa: E402
@@ -72,13 +77,21 @@ def main(argv: Sequence[str] = ()) -> int:
         print(
             "\nThe run was stopped before it finished. Only the model of a complete run, in "
             "models/sentiment-distilbert/, is used: by the demo, and by --if-missing to skip "
-            "training. To train again: python scripts/train.py",
+            f"training. To train again: {train_command()}",
             file=sys.stderr,
         )
         return STOPPED
     finally:
         if previous is not None:
             signal.signal(signal.SIGTERM, previous)
+
+
+def next_step() -> str:
+    """How to open the demo after training, where the script runs."""
+    if in_docker():
+        # docker compose up starts the demo service as soon as this script ends.
+        return f"Next: the demo, at {DEMO_URL}. docker compose up starts it once training is done."
+    return f"Next: python scripts/demo.py starts the demo; then go to {DEMO_URL}."
 
 
 def train_and_report(arguments: argparse.Namespace) -> int:
@@ -89,7 +102,7 @@ def train_and_report(arguments: argparse.Namespace) -> int:
         if arguments.if_missing and has_trained_model(settings.model_dir):
             print(
                 "A fine-tuned model is already in models/sentiment-distilbert/, so training is "
-                "skipped.\nTo train again, run python scripts/train.py without --if-missing."
+                f"skipped.\nTo train again: {train_command()}"
             )
             return 0
         if has_interrupted_run(settings):
@@ -118,7 +131,7 @@ def train_and_report(arguments: argparse.Namespace) -> int:
         "reports/figures/comparison.png and the model in models/sentiment-distilbert/."
     )
     print(f"Done in {(time.perf_counter() - started) / 60:.1f} min.")
-    print("Next: python scripts/demo.py opens the demo in the browser.")
+    print(next_step())
     return 0
 
 

@@ -11,6 +11,8 @@ os.environ["HF_DATASETS_OFFLINE"] = "1"
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
+# The messages for a run outside Docker, also if the tests run in a container.
+os.environ.pop("SENTIMENT_IN_DOCKER", None)
 
 from pathlib import Path  # noqa: E402
 

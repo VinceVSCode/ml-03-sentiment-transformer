@@ -8,6 +8,7 @@ from pathlib import Path
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from sentiment_transformer.config import LABELS
+from sentiment_transformer.console import train_command
 from sentiment_transformer.saved_model import has_trained_model
 from sentiment_transformer.transformer import positive_probability
 
@@ -22,7 +23,7 @@ def load_predictor(model_dir: Path, max_length: int) -> Predict:
     """Return a function that maps a sentence to the probability of each sentiment."""
     if not has_trained_model(model_dir):
         raise ModelMissingError(
-            f"no trained model in {model_dir}. Train it first: python scripts/train.py"
+            f"no trained model in {model_dir}. Train it first: {train_command()}"
         )
     tokenizer = AutoTokenizer.from_pretrained(model_dir)
     model = AutoModelForSequenceClassification.from_pretrained(model_dir)

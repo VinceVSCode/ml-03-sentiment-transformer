@@ -15,7 +15,7 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 from sentiment_transformer.app import build_app  # noqa: E402
 from sentiment_transformer.config import Settings, SettingsError  # noqa: E402
-from sentiment_transformer.console import use_utf8_output  # noqa: E402
+from sentiment_transformer.console import DEMO_URL, in_docker, use_utf8_output  # noqa: E402
 from sentiment_transformer.predictor import ModelMissingError, load_predictor  # noqa: E402
 from sentiment_transformer.saved_model import (  # noqa: E402
     has_interrupted_run,
@@ -48,6 +48,13 @@ def main() -> int:
         return 1
     # Gradio reads GRADIO_SERVER_NAME and GRADIO_SERVER_PORT; by default only this computer
     # can open the page, at http://127.0.0.1:7860.
+    if in_docker():
+        # In the container Gradio listens on 0.0.0.0 and prints that address, which a
+        # browser on Windows cannot open; Docker passes the page on at 127.0.0.1.
+        print(
+            f"The demo is starting. Open {DEMO_URL} in your browser; the 0.0.0.0 address "
+            "below is the container's own."
+        )
     build_app(predict).launch()
     return 0
 

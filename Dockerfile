@@ -15,5 +15,8 @@ COPY src ./src
 COPY scripts ./scripts
 RUN pip install .
 
+# Tells the scripts they run in this image, so their messages give the Docker commands.
+ENV SENTIMENT_IN_DOCKER=1
+
 # The default is training; docker-compose.yml also runs the demo from this image.
 CMD ["python", "scripts/train.py"]

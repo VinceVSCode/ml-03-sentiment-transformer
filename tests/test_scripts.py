@@ -10,6 +10,7 @@ import pytest
 import demo
 import train
 from sentiment_transformer.data import DataError
+from sentiment_transformer.metrics import METRICS
 
 
 def fake_model_folder(folder: Path) -> None:
@@ -145,3 +146,59 @@ def test_a_stop_request_is_handled_like_ctrl_c_while_the_script_runs(
     assert signal.getsignal(signal.SIGTERM) == before
     with pytest.raises(KeyboardInterrupt):
         train.stop_like_ctrl_c(signal.SIGTERM, None)
+
+
+SUMMARY = {"test_size": 4, "models": [{"name": "a model", "test": dict.fromkeys(METRICS, 0.5)}]}
+
+
+def finished(settings, log=print) -> dict:
+    return SUMMARY
+
+
+def test_after_training_the_script_says_how_to_open_the_demo(
+    monkeypatch, tmp_path: Path, capsys
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(train, "run", finished)
+    assert train.main() == 0
+    last_line = capsys.readouterr().out.rstrip().splitlines()[-1]
+    assert last_line == "Next: python scripts/demo.py starts the demo; then go to http://127.0.0.1:7860."
+
+
+def test_in_docker_the_train_script_gives_the_docker_commands(
+    monkeypatch, tmp_path: Path, capsys
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("SENTIMENT_IN_DOCKER", "1")
+    monkeypatch.setattr(train, "run", finished)
+    assert train.main() == 0
+    out = capsys.readouterr().out
+    assert out.rstrip().splitlines()[-1] == (
+        "Next: the demo, at http://127.0.0.1:7860. docker compose up starts it once training "
+        "is done."
+    )
+    assert "python scripts/demo.py" not in out
+    fake_model_folder(tmp_path / "models" / "sentiment-distilbert")
+    assert train.main(["--if-missing"]) == 0
+    assert (
+        "To train again: docker compose run --build --rm train python scripts/train.py"
+        in capsys.readouterr().out
+    )
+
+
+def test_in_docker_the_demo_script_says_which_address_to_open(
+    monkeypatch, tmp_path: Path, capsys
+) -> None:
+    launched = []
+
+    class FakeApp:
+        def launch(self) -> None:
+            launched.append(True)
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("SENTIMENT_IN_DOCKER", "1")
+    monkeypatch.setattr(demo, "load_predictor", lambda model_dir, max_length: lambda text: {})
+    monkeypatch.setattr(demo, "build_app", lambda predict: FakeApp())
+    assert demo.main() == 0
+    assert launched == [True]
+    assert "Open http://127.0.0.1:7860 in your browser" in capsys.readouterr().out
