@@ -195,8 +195,13 @@ demo page and both scripts, also as they run in Docker.
   Sarcasm and comparisons also fool it (see the error analysis).
 - **The confidence is not calibrated.** The model often says 99% when it is wrong.
 - **Film reviews in English.** SST-2 is movie-review sentences; other kinds of text (product
-  reviews, social media) are untested. Text longer than 64 tokens is cut; no test sentence is
-  that long.
+  reviews, social media) are untested.
+- **The demo reads only the first 64 tokens, about 50 words, and does not say so.** Training
+  uses `max_length = 64` from `config.py`: it keeps a CPU run short, and loses nothing on
+  SST-2, whose longest test sentence is 55 tokens; only 4 of the 67,349 training phrases are
+  longer. The demo uses the same limit, but its box takes up to 1,000 characters (about 200
+  tokens), and everything after the first 64 tokens is dropped. A long review whose verdict
+  comes at the end is judged on its opening only.
 - **The model is not in the repository.** It is about 270 MB, so the demo works only after a
   training run.
 - **Results may differ slightly on another machine.** The seed is fixed, but PyTorch on another
@@ -212,6 +217,8 @@ demo page and both scripts, also as they run in Docker.
 - Let the baseline see *n't* and one-letter words, with its own token pattern (a new run, so
   new baseline numbers).
 - Show the baseline's answer next to the fine-tuned one in the demo.
+- Let the demo read longer text, up to 512 tokens (DistilBERT's own limit), or tell the user
+  when their text was cut.
 - Resume an interrupted run from where it stopped, or let the demo try its model. Today an
   interrupted run is only kept until a complete model is saved, and the next run trains from
   the start. Resuming would also need the optimizer's state saved with the model.
