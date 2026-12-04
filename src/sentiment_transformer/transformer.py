@@ -8,9 +8,11 @@ It adds ``[CLS]`` at the start and ``[SEP]`` at the end, and cuts sentences long
 attention mask of 1s and 0s tells the model which positions are padding.
 
 **Fine-tuning.** The pretrained DistilBERT already learned the language from a large
-amount of English text. A new, untrained layer on top of the ``[CLS]`` position turns its
-output into two scores, negative and positive. All the weights are then trained for a few
-epochs with a small learning rate, so the model keeps what it knew and learns the task.
+amount of English text. Two new, untrained layers on top of the ``[CLS]`` position, the
+head, turn its output into two scores, negative and positive: ``pre_classifier`` maps its
+768 numbers to 768 others, and ``classifier`` maps those to 2. All the weights are then
+trained for a few epochs with a small learning rate, so the model keeps what it knew and
+learns the task.
 """
 
 from __future__ import annotations

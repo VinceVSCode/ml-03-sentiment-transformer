@@ -21,8 +21,8 @@ word-count baseline.
 
 - **Tokenization:** DistilBERT's WordPiece tokenizer, special tokens, cutting long sentences,
   and padding each batch only to its longest sentence.
-- **Fine-tuning with Hugging Face Transformers:** a pretrained DistilBERT with a new two-class
-  layer, trained in a plain PyTorch loop (AdamW, a warm-up and linear decay of the learning
+- **Fine-tuning with Hugging Face Transformers:** a pretrained DistilBERT with two new layers
+  on top for the two classes, trained in a plain PyTorch loop (AdamW, a warm-up and linear decay of the learning
   rate, gradient clipping).
 - **A baseline to beat:** TF-IDF word and word-pair features with logistic regression in
   scikit-learn, trained on the same sentences.
@@ -97,8 +97,9 @@ fine-tuned DistilBERT ─► Gradio demo
   their order. Its tokenizer, scikit-learn's default, keeps only words of two or more
   letters, so it never sees *a*, *i* or the *n't* of *is n't* (SST-2 writes *isn't* apart).
 - **Tokenization and fine-tuning** (`transformer.py`): the tokenizer splits text into pieces
-  from a 30,522-entry vocabulary and adds `[CLS]` and `[SEP]`. A new layer on top of `[CLS]`
-  gives two scores, and all the weights are trained for two epochs.
+  from a 30,522-entry vocabulary and adds `[CLS]` and `[SEP]`. Two new layers on top of
+  `[CLS]` (768 numbers to 768, then to 2; 592,130 weights) give two scores, and all the weights
+  are trained for two epochs.
 - **Evaluation** (`metrics.py`, `reports.py`): precision, recall, F1 and accuracy, with
   "positive" as the class looked for, the confusion matrices, and the misclassified sentences
   grouped by which model got them wrong.
