@@ -28,6 +28,7 @@ def test_the_default_settings_are_valid_and_keep_files_under_the_root(tmp_path: 
         ({"device": "gpu"}, "device"),
         ({"model_name": " "}, "model_name"),
         ({"max_threads": True}, "max_threads"),
+        ({"expand_contractions": "yes"}, "expand_contractions"),
     ],
 )
 def test_a_setting_that_cannot_be_used_is_refused_by_name(changes: dict, named: str) -> None:

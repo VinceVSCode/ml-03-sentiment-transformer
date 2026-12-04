@@ -44,7 +44,9 @@ class Settings:
     # Both models learn from the same sample.
     train_size: int | None = 4000
 
-    # baseline: TF-IDF features and logistic regression
+    # baseline: the cleaning step, TF-IDF features and logistic regression
+    # Write out n't, 're, 've, 'll and 'm before TF-IDF (cleaning.py); False skips it.
+    expand_contractions: bool = True
     ngram_max: int = 2
     min_df: int = 2
     logistic_c: float = 4.0
@@ -139,6 +141,10 @@ def settings_problems(settings: Settings) -> list[str]:
             problems.append(
                 f"{name} is {value!r}, but must be a number from 0 up to (not including) 1"
             )
+    if not isinstance(settings.expand_contractions, bool):
+        problems.append(
+            f"expand_contractions is {settings.expand_contractions!r}, but must be True or False"
+        )
     if not isinstance(settings.model_name, str) or not settings.model_name.strip():
         problems.append(f"model_name is empty, but must name a model, such as {MODEL_NAME}")
     if settings.device not in ("cpu", "cuda", "mps"):

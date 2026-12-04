@@ -7,9 +7,11 @@ sees which words appear, not their order, so "not good" is only as negative as t
 pair "not good" was in the training sentences.
 
 The words come from scikit-learn's default tokenizer, which keeps only runs of two or
-more letters or digits. One-letter words such as "a" are never features, and neither is
-the "n't" that SST-2 writes apart ("is n't"): the apostrophe splits it into "n" and "t".
-"not" and "no" are features.
+more letters or digits. One-letter words such as "a" are never features, and neither
+would be the "n't" that SST-2 writes apart ("is n't"): the apostrophe splits it into "n"
+and "t". So a cleaning step comes first (``cleaning.py``): it writes out n't, 're, 've,
+'ll and 'm, and "is n't" reaches TF-IDF as "is not". ``expand_contractions`` in the
+settings turns it off.
 """
 
 from __future__ import annotations
@@ -18,34 +20,39 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer
 
+from sentiment_transformer.cleaning import expand_all
 from sentiment_transformer.config import POSITIVE, Settings
 from sentiment_transformer.data import Split
 
 
 def build_baseline(settings: Settings) -> Pipeline:
-    """An untrained TF-IDF and logistic regression pipeline."""
-    return Pipeline(
-        [
-            (
-                "tfidf",
-                TfidfVectorizer(
-                    lowercase=True,
-                    ngram_range=(1, settings.ngram_max),
-                    min_df=settings.min_df,
-                    sublinear_tf=True,
-                ),
+    """An untrained pipeline: the cleaning step (if on), TF-IDF and logistic regression."""
+    steps: list[tuple[str, object]] = []
+    if settings.expand_contractions:
+        # Each text is cleaned before TF-IDF, in training and in prediction alike.
+        steps.append(("clean", FunctionTransformer(expand_all)))
+    steps += [
+        (
+            "tfidf",
+            TfidfVectorizer(
+                lowercase=True,
+                ngram_range=(1, settings.ngram_max),
+                min_df=settings.min_df,
+                sublinear_tf=True,
             ),
-            (
-                "logistic",
-                LogisticRegression(
-                    C=settings.logistic_c,
-                    max_iter=settings.logistic_max_iter,
-                    random_state=settings.seed,
-                ),
+        ),
+        (
+            "logistic",
+            LogisticRegression(
+                C=settings.logistic_c,
+                max_iter=settings.logistic_max_iter,
+                random_state=settings.seed,
             ),
-        ]
-    )
+        ),
+    ]
+    return Pipeline(steps)
 
 
 def train_baseline(train: Split, settings: Settings) -> Pipeline:
