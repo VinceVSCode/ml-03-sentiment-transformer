@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from sentiment_transformer.predictor import ModelMissingError, has_trained_model, load_predictor
+from sentiment_transformer.predictor import ModelMissingError, load_predictor
+from sentiment_transformer.saved_model import has_trained_model
 from sentiment_transformer.transformer import positive_probability, save
 
 

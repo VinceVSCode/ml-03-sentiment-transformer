@@ -27,7 +27,12 @@ from sentiment_transformer.console import use_utf8_output  # noqa: E402
 from sentiment_transformer.data import DataError  # noqa: E402
 from sentiment_transformer.metrics import METRICS  # noqa: E402
 from sentiment_transformer.pipeline import run  # noqa: E402
-from sentiment_transformer.predictor import has_trained_model  # noqa: E402
+from sentiment_transformer.saved_model import (  # noqa: E402
+    has_interrupted_run,
+    has_trained_model,
+    keep_complete_only,
+    shown,
+)
 
 
 def parse_arguments(argv: Sequence[str]) -> argparse.Namespace:
@@ -48,12 +53,19 @@ def main(argv: Sequence[str] = ()) -> int:
     started = time.perf_counter()
     try:
         settings = Settings()
+        keep_complete_only(settings)
         if arguments.if_missing and has_trained_model(settings.model_dir):
             print(
                 "A fine-tuned model is already in models/sentiment-distilbert/, so training is "
                 "skipped.\nTo train again, run python scripts/train.py without --if-missing."
             )
             return 0
+        if has_interrupted_run(settings):
+            print(
+                "The last run was stopped before it finished. Its model, in "
+                f"{shown(settings.interrupted_model_dir, settings)}, is not used; this run "
+                "trains from the start and replaces it."
+            )
         summary = run(settings)
     except (SettingsError, DataError) as error:
         print(f"Error: {error}", file=sys.stderr)

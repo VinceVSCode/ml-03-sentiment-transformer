@@ -83,8 +83,13 @@ class Settings:
 
     @property
     def model_dir(self) -> Path:
-        """The fine-tuned model and its tokenizer, as the demo loads them."""
+        """The fine-tuned model of a complete run and its tokenizer, as the demo loads them."""
         return self.root / "models" / "sentiment-distilbert"
+
+    @property
+    def interrupted_model_dir(self) -> Path:
+        """The model of a run that was stopped before it finished. The demo does not use it."""
+        return self.root / "models" / "sentiment-distilbert-interrupted"
 
     @property
     def reports_dir(self) -> Path:

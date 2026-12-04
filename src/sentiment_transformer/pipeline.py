@@ -11,11 +11,11 @@ from sentiment_transformer.baseline import baseline_positive_probability, top_wo
 from sentiment_transformer.config import DATASET_NAME, DATASET_REVISION, Settings
 from sentiment_transformer.data import Split, load_sst2, sample
 from sentiment_transformer.metrics import confusion, predictions, score
+from sentiment_transformer.saved_model import save_complete
 from sentiment_transformer.transformer import (
     fine_tune,
     load_pretrained,
     positive_probability,
-    save,
     use_settings,
 )
 
@@ -83,7 +83,7 @@ def run(settings: Settings, log: Callable[[str], None] = print) -> dict[str, Any
     models.append(
         model_result(f"Fine-tuned {short_name}", len(train), test, transformer_probability)
     )
-    save(model, tokenizer, settings.model_dir)
+    save_complete(model, tokenizer, settings)
 
     summary: dict[str, Any] = {
         "dataset": {

@@ -8,6 +8,7 @@ from pathlib import Path
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from sentiment_transformer.config import LABELS
+from sentiment_transformer.saved_model import has_trained_model
 from sentiment_transformer.transformer import positive_probability
 
 Predict = Callable[[str], dict[str, float]]
@@ -15,11 +16,6 @@ Predict = Callable[[str], dict[str, float]]
 
 class ModelMissingError(FileNotFoundError):
     """Raised when there is no trained model to load yet."""
-
-
-def has_trained_model(model_dir: Path) -> bool:
-    """Whether a fine-tuned model has been saved in ``model_dir``."""
-    return (model_dir / "config.json").is_file()
 
 
 def load_predictor(model_dir: Path, max_length: int) -> Predict:
