@@ -17,6 +17,7 @@ made by the project owner; the others were made while building it.
 | 2026-11-30 | Tests use a tiny random DistilBERT and a tokenizer built from a word list | the real model | Tests run in seconds and download nothing; the Hugging Face network is switched off while they run. |
 | 2026-12-03 | `docker compose up` builds the image, trains once, then opens the demo; no image is published (owner) | a ready-made image in a registry; separate commands to train and to open the demo | The image is about 2 GB, so each machine builds its own from the `Dockerfile` and downloads the libraries itself. Training runs with `--if-missing`, so later runs go straight to the demo. |
 | 2026-12-04 | The baseline keeps scikit-learn's default tokenizer, which drops *n't* and one-letter words; the README and the error analysis say so (owner) | a token pattern that keeps them | The baseline stays the standard scikit-learn setup that the numbers come from. A new pattern means a new run and new baseline numbers everywhere. |
+| 2026-12-04 | A stopped run saves its model in `models/sentiment-distilbert-interrupted/`, and every save is written there first and renamed when whole. Only a complete run's model is used; once one exists, the interrupted folder is deleted (owner) | save nothing when training is stopped, and handle only a stop during the save; a marker file inside one model folder | The folder name says which run a model comes from, and a half-written model can never pass for a complete one. `train.py` turns Docker's stop request into Ctrl+C, so a stop in Docker saves too. |
 
 ## Trade-offs
 
@@ -28,3 +29,6 @@ made by the project owner; the others were made while building it.
 - Building the Docker image downloads the libraries on every machine that runs it, which
   takes a while the first time. A published image would save that, but it is 2 GB to
   host and an outward action.
+- A stopped run's model is kept but never used: the next run trains again from the
+  pretrained DistilBERT. Resuming would save that time, but needs the optimizer's state
+  saved as well, and is left as a considered improvement.

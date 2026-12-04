@@ -51,6 +51,11 @@ python scripts/train.py
 
 Then open the demo with `python scripts/demo.py` and go to http://127.0.0.1:7860.
 
+If you stop training with Ctrl+C, the model as it is at that moment is saved in
+`models/sentiment-distilbert-interrupted/`. The demo uses only the model of a complete run, in
+`models/sentiment-distilbert/`, so the next run trains from the start. Once a complete model is
+saved, the interrupted folder is deleted.
+
 On macOS or Linux, activate the environment with `source .venv/bin/activate`. On Linux, run
 `pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu` before the install
 step: the default Linux build of PyTorch also installs several gigabytes of NVIDIA libraries.
@@ -67,9 +72,10 @@ The first time, Docker builds the image on your machine from the `Dockerfile`, d
 Python libraries (the image is about 2 GB; no ready-made image is published). Then the `train`
 service downloads SST-2 and DistilBERT and trains, writing `data/`, `models/` and `reports/` in
 the project folder. When it finishes, the demo opens at http://127.0.0.1:7860. Later runs find
-the saved model, skip training and open the demo in seconds. Stop it with Ctrl+C. After
-updating the code, run `docker compose up --build`: Docker reuses an image it has already
-built.
+the saved model, skip training and open the demo in seconds. Stop it with Ctrl+C; during
+training, that saves the model as it is in `models/sentiment-distilbert-interrupted/`, as
+above, and the next `docker compose up` trains again. After updating the code, run
+`docker compose up --build`: Docker reuses an image it has already built.
 
 To train again, for example after changing a setting:
 
@@ -193,6 +199,9 @@ and loading, the reports, a whole run, the demo page and both scripts.
 - Let the baseline see *n't* and one-letter words, with its own token pattern (a new run, so
   new baseline numbers).
 - Show the baseline's answer next to the fine-tuned one in the demo.
+- Resume an interrupted run from where it stopped, or let the demo try its model. Today an
+  interrupted run is only kept until a complete model is saved, and the next run trains from
+  the start. Resuming would also need the optimizer's state saved with the model.
 - Host the demo on Hugging Face Spaces.
 
 ## License
