@@ -83,6 +83,16 @@ To train again, for example after changing a setting:
 docker compose run --build --rm train python scripts/train.py
 ```
 
+**On Linux,** the containers run as root, so the files Docker writes in `data/`, `models/` and
+`reports/` belong to root: you cannot delete or change them as yourself, and
+`python scripts/train.py` outside Docker cannot overwrite them. To make them yours again:
+
+```bash
+sudo chown -R $USER: data models reports
+```
+
+Docker Desktop on Windows and macOS gives the files to you, so there is nothing to do there.
+
 ## How it works
 
 ```
