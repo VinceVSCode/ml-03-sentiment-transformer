@@ -144,27 +144,32 @@ def fine_tune(
     started = time.perf_counter()
     step = 0
     epoch_losses = []
-    for epoch in range(1, settings.epochs + 1):
-        loss_sum, batch_count = 0.0, 0
-        for batch in loader:
-            loss = model(**{key: value.to(device) for key, value in batch.items()}).loss
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            optimizer.step()
-            scheduler.step()
-            optimizer.zero_grad()
-            step += 1
-            loss_sum += loss.item()
-            batch_count += 1
-            if step % settings.log_every == 0 or step == total_steps:
-                elapsed = time.perf_counter() - started
-                left = elapsed / step * (total_steps - step)
-                log(
-                    f"  epoch {epoch}/{settings.epochs}, step {step}/{total_steps}: "
-                    f"loss {loss_sum / batch_count:.4f}, {elapsed / 60:.1f} min so far, "
-                    f"about {left / 60:.1f} min left"
-                )
-        epoch_losses.append(round(loss_sum / batch_count, 4))
+    try:
+        for epoch in range(1, settings.epochs + 1):
+            loss_sum, batch_count = 0.0, 0
+            for batch in loader:
+                loss = model(**{key: value.to(device) for key, value in batch.items()}).loss
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                optimizer.step()
+                scheduler.step()
+                optimizer.zero_grad()
+                step += 1
+                loss_sum += loss.item()
+                batch_count += 1
+                if step % settings.log_every == 0 or step == total_steps:
+                    elapsed = time.perf_counter() - started
+                    left = elapsed / step * (total_steps - step)
+                    log(
+                        f"  epoch {epoch}/{settings.epochs}, step {step}/{total_steps}: "
+                        f"loss {loss_sum / batch_count:.4f}, {elapsed / 60:.1f} min so far, "
+                        f"about {left / 60:.1f} min left"
+                    )
+            epoch_losses.append(round(loss_sum / batch_count, 4))
+    except KeyboardInterrupt:
+        # Ctrl+C, or a stop request that train.py turns into one.
+        log(f"  Stopped after step {step} of {total_steps}.")
+        raise
     model.eval()
     return TrainingLog(total_steps, round(time.perf_counter() - started, 1), epoch_losses)
 

@@ -9,6 +9,9 @@ services:
     build: .
     image: ml-03-sentiment-transformer
     command: ["python", "scripts/train.py", "--if-missing"]
+    # Stopped during training (Ctrl+C), it saves the model as it is in
+    # models/sentiment-distilbert-interrupted/; this leaves time for that before Docker ends it.
+    stop_grace_period: 1m
     volumes:
       # The downloads, the model and the results appear in these folders on your machine.
       - ./data:/app/data

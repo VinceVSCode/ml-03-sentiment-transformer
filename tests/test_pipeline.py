@@ -5,9 +5,12 @@ from __future__ import annotations
 import dataclasses
 import json
 
+import pytest
+
 from sentiment_transformer import pipeline
 from sentiment_transformer.config import Settings
 from sentiment_transformer.data import Split
+from sentiment_transformer.saved_model import has_trained_model
 
 
 def fake_run(monkeypatch, split: Split, tokenizer, model) -> None:
@@ -45,7 +48,8 @@ def test_a_whole_run_trains_both_models_and_writes_every_report(
     assert "| Fine-tuned distilbert-base-uncased | 8 phrases |" in table
     assert (root / "reports" / "figures" / "comparison.png").read_bytes()[:4] == b"\x89PNG"
     assert (root / "reports" / "misclassified.md").is_file()
-    assert (root / "models" / "sentiment-distilbert" / "config.json").is_file()
+    assert has_trained_model(root / "models" / "sentiment-distilbert")
+    assert not (root / "models" / "sentiment-distilbert-interrupted").exists()
     assert any("Fine-tuning it on the 8 sampled sentences" in line for line in lines)
 
 
@@ -55,3 +59,26 @@ def test_with_all_the_data_there_is_one_baseline_row(
     fake_run(monkeypatch, split, tokenizer, model)
     summary = pipeline.run(settings, lambda line: None)
     assert len(summary["models"]) == 2
+
+
+def test_a_run_stopped_during_fine_tuning_saves_the_model_under_the_interrupted_name(
+    monkeypatch, split: Split, tokenizer, model, settings: Settings
+) -> None:
+    fake_run(monkeypatch, split, tokenizer, model)
+    lines: list[str] = []
+
+    def stop_at_step_two(line: str) -> None:
+        lines.append(line)
+        if "step 2/" in line:
+            raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        pipeline.run(settings, stop_at_step_two)
+    assert has_trained_model(settings.interrupted_model_dir)
+    assert not settings.model_dir.exists()
+    assert not (settings.root / "reports" / "metrics.json").exists()
+    assert lines[-3:] == [
+        "  Stopped after step 2 of 60.",
+        "Stopped. Saving the model as it is now in models/sentiment-distilbert-interrupted/ ...",
+        "  Saved.",
+    ]

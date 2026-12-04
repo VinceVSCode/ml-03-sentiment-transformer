@@ -11,7 +11,7 @@ from sentiment_transformer.baseline import baseline_positive_probability, top_wo
 from sentiment_transformer.config import DATASET_NAME, DATASET_REVISION, Settings
 from sentiment_transformer.data import Split, load_sst2, sample
 from sentiment_transformer.metrics import confusion, predictions, score
-from sentiment_transformer.saved_model import save_complete
+from sentiment_transformer.saved_model import save_complete, save_interrupted, shown
 from sentiment_transformer.transformer import (
     fine_tune,
     load_pretrained,
@@ -75,10 +75,20 @@ def run(settings: Settings, log: Callable[[str], None] = print) -> dict[str, Any
         "  new layers are trained next."
     )
     log(f"Fine-tuning it on the {len(train):,} sampled sentences ...")
-    training = fine_tune(model, tokenizer, train, settings, log)
-    transformer_probability = positive_probability(
-        model, tokenizer, test.texts, settings.max_length
-    )
+    try:
+        training = fine_tune(model, tokenizer, train, settings, log)
+        transformer_probability = positive_probability(
+            model, tokenizer, test.texts, settings.max_length
+        )
+    except KeyboardInterrupt:
+        # A stopped run keeps its model under the interrupted name; the demo does not use it.
+        log(
+            "Stopped. Saving the model as it is now in "
+            f"{shown(settings.interrupted_model_dir, settings)} ..."
+        )
+        save_interrupted(model, tokenizer, settings)
+        log("  Saved.")
+        raise
     short_name = settings.model_name.split("/")[-1]
     models.append(
         model_result(f"Fine-tuned {short_name}", len(train), test, transformer_probability)

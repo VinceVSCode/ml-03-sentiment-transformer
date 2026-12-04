@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+import pytest
 import torch
 
 from sentiment_transformer.config import Settings
@@ -77,6 +78,22 @@ def test_fine_tuning_lowers_the_loss_and_learns_the_task(
     assert ((probability >= 0) & (probability <= 1)).all()
     predicted = (probability >= 0.5).astype(int).tolist()
     assert sum(p == y for p, y in zip(predicted, split.labels, strict=True)) >= 10
+
+
+def test_a_stop_during_fine_tuning_names_the_step_and_passes_the_stop_on(
+    model, tokenizer, split: Split, settings: Settings
+) -> None:
+    lines: list[str] = []
+
+    def stop_at_step_two(line: str) -> None:
+        lines.append(line)
+        if "step 2/" in line:
+            raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        fine_tune(model, tokenizer, split, settings, stop_at_step_two)
+    total = math.ceil(len(split) / settings.batch_size) * settings.epochs
+    assert lines[-1] == f"  Stopped after step 2 of {total}."
 
 
 def test_no_sentences_give_no_probabilities(model, tokenizer) -> None:

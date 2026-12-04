@@ -7,14 +7,19 @@ data/ and models/pretrained/ there, the fine-tuned model goes to models/sentimen
 and the results to reports/. Run it from the project folder. The settings, including the
 seed, are in src/sentiment_transformer/config.py.
 
-With --if-missing it does nothing when a fine-tuned model is already saved. docker compose up
-uses it, so only the first run trains.
+If the run is stopped (Ctrl+C, or docker stop), the model as it is at that moment is saved in
+models/sentiment-distilbert-interrupted/ instead. Only a complete run's model is used, by the
+demo and by --if-missing; once there is one, the interrupted folder is deleted.
+
+With --if-missing it does nothing when a complete run's model is already saved. docker compose
+up uses it, so only the first run trains.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import signal
 import sys
 import time
 from collections.abc import Sequence
@@ -47,9 +52,36 @@ def parse_arguments(argv: Sequence[str]) -> argparse.Namespace:
     return parser.parse_args(list(argv))
 
 
+# The usual exit code of a program stopped with Ctrl+C.
+STOPPED = 130
+
+
+def stop_like_ctrl_c(signum: int, frame: object) -> None:
+    """Handle a stop request (docker stop, or Ctrl+C in docker compose up) like Ctrl+C, so
+    a stopped run still saves its model."""
+    raise KeyboardInterrupt
+
+
 def main(argv: Sequence[str] = ()) -> int:
     arguments = parse_arguments(argv)
     use_utf8_output()
+    previous = signal.signal(signal.SIGTERM, stop_like_ctrl_c)
+    try:
+        return train_and_report(arguments)
+    except KeyboardInterrupt:
+        print(
+            "\nThe run was stopped before it finished. Only the model of a complete run, in "
+            "models/sentiment-distilbert/, is used: by the demo, and by --if-missing to skip "
+            "training. To train again: python scripts/train.py",
+            file=sys.stderr,
+        )
+        return STOPPED
+    finally:
+        if previous is not None:
+            signal.signal(signal.SIGTERM, previous)
+
+
+def train_and_report(arguments: argparse.Namespace) -> int:
     started = time.perf_counter()
     try:
         settings = Settings()
